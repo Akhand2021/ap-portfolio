@@ -122,7 +122,7 @@ export const enquiryTopics = ['Website', 'Online shop', 'Booking system', 'Payme
 
 export const metaData = {
     title: 'Akhand Pratap Singh',
-    email: 'contact@apsinghdev.in',
+    email: 'thetechguy.builds@gmail.com',
     phone: '+91 9453915397',
     whatsapp: '+919453915397',
     location: 'Lucknow, India',
