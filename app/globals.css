@@ -1,26 +1,456 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Colours come from the portrait: the marigold behind the logo, the mint shirt, the teal window
+   frames. Each zone below gives the same names new values, so any component works in any zone. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--base);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+
+  --color-marigold: #f2a71b;
+  --color-mint: #bfe8cf;
+  --color-coral: #ff9b82;
+  --color-sky: #8ccbea;
+  --color-ink: #10282a;
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, Menlo, monospace;
+
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root,
+.light-zone {
+  --base: #f5faf6;
+  --panel: #e2f1e8;
+  --raised: #cfe5d8;
+  --line: #bfd5c9;
+  --fg: #10282a;
+  --muted: #47605d;
+  --link: #0f5c46;
+  --good: #14663f;
+  --bad: #a8341a;
+  --action: #10282a;
+  --on-action: #f5faf6;
+}
+
+.dark-zone {
+  --base: #10282a;
+  --panel: #173538;
+  --raised: #204447;
+  --line: #2f5559;
+  --fg: #eef6f1;
+  --muted: #a3bcb7;
+  --link: #bfe8cf;
+  --good: #bfe8cf;
+  --bad: #ff9b82;
+  --action: #f2a71b;
+  --on-action: #10282a;
+}
+
+.marigold-zone {
+  --base: #f2a71b;
+  --panel: #ffc04d;
+  --raised: #ffc04d;
+  --line: rgb(16 40 42 / 0.3);
+  --fg: #10282a;
+  --muted: #2b3322;
+  --link: #10282a;
+  --action: #10282a;
+  --on-action: #f5faf6;
+}
+
+.light-zone,
+.dark-zone,
+.marigold-zone {
+  background-color: var(--base);
+  color: var(--fg);
+}
+
+:root {
+  --shiki-foreground: #eef6f1;
+  --shiki-background: transparent;
+  --shiki-token-constant: #f2a71b;
+  --shiki-token-string: #bfe8cf;
+  --shiki-token-string-expression: #bfe8cf;
+  --shiki-token-comment: #8fa9a4;
+  --shiki-token-keyword: #ff9b82;
+  --shiki-token-parameter: #eef6f1;
+  --shiki-token-function: #8ccbea;
+  --shiki-token-punctuation: #a3bcb7;
+  --shiki-token-link: #8ccbea;
+
+  /* How long page content waits for the opening animation. Motion.js sets it to 0s afterwards. */
+  --intro: 0.95s;
+}
+
+html {
+  /* Keeps headings clear of the header when jumping to #links */
+  scroll-padding-top: 1rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--base);
+  color: var(--fg);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-stretch: 88%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  word-spacing: 0.06em;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-marigold);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* Final states come first. The motion below only adds how things arrive, so nothing is lost
+   when a visitor has asked for less movement. */
+.intro {
+  display: none;
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* Room for descenders, which the mask would otherwise cut off */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.line-mask > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Page load: the logo appears, its marigold disc opens until it fills the screen, and the
+     page arrives on the same marigold. CSS only, so it starts with the first paint. */
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    background: var(--color-ink);
+    pointer-events: none;
+    animation: leave 0.2s linear 1.2s forwards;
+  }
+
+  .intro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-marigold);
+    clip-path: circle(0);
+    animation:
+      disc-in 0.45s var(--ease-out-strong) forwards,
+      disc-open 0.6s cubic-bezier(0.76, 0, 0.24, 1) 0.6s forwards;
+  }
+
+  .intro img {
+    position: relative;
+    width: 10rem;
+    height: 10rem;
+    animation:
+      logo-in 0.45s var(--ease-out-strong) backwards,
+      logo-out 0.35s ease-in 0.6s forwards;
+  }
+
+  .line-mask > span {
+    animation: line-up 0.9s var(--ease-out-strong) calc(var(--intro) + var(--delay, 0s)) backwards;
+  }
+
+  .hero-rise {
+    animation: rise 0.8s var(--ease-out-strong) calc(var(--intro) + var(--delay, 0s)) backwards;
+  }
+
+  .hero-portrait {
+    animation: portrait-up 1.1s var(--ease-out-strong) var(--intro) backwards;
+  }
+
+  .hero-card {
+    animation: card-in 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--intro) + var(--delay, 0s)) backwards;
+  }
+
+  .stream {
+    animation: card-in 0.35s var(--ease-out-strong) var(--delay, 0s) backwards;
+  }
+
+  .graphic .draw {
+    stroke-dasharray: 1;
+    animation: draw 0.5s ease-out var(--delay, 0s) backwards;
+  }
+
+  .graphic .pop,
+  .graphic .grow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: card-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--delay, 0s) backwards;
+  }
+
+  .graphic .grow {
+    transform-origin: left;
+    animation-name: grow;
+    animation-timing-function: ease-out;
+  }
+
+  .graphic:not(.playing) * {
+    animation-play-state: paused;
+  }
+}
+
+/* The shop story holds still while the visitor scrolls through its steps. */
+.story-hint,
+.story-step {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and ((min-height: 45rem) or ((min-height: 39rem) and (min-width: 64rem)) or ((min-height: 38rem) and (max-width: 39.99rem))) {
+  .story-hint {
+    display: inline;
+  }
+
+  /* Small screens show one step at a time. The full list stays available to screen readers. */
+  @media (width < 64rem) {
+    .story-step {
+      display: block;
+    }
+
+    .story-list {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .story {
+    height: 420svh;
+  }
+
+  .story-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .stack-card {
+    position: sticky;
+    top: calc(1.5rem + var(--index) * 0.75rem);
+  }
+}
+
+/* A project picture is wider than its card. It moves sideways to show the rest. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .project:hover .project-picture,
+  .project:focus-within .project-picture {
+    animation: pan 9s ease-in-out infinite;
+  }
+}
+
+@keyframes pan {
+  0%,
+  100% {
+    object-position: 50% 0;
+  }
+  30% {
+    object-position: 100% 0;
+  }
+  75% {
+    object-position: 0 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes disc-in {
+  to {
+    clip-path: circle(5rem);
+  }
+}
+
+@keyframes disc-open {
+  from {
+    clip-path: circle(5rem);
+  }
+  to {
+    clip-path: circle(75vmax);
+  }
+}
+
+@keyframes logo-in {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes logo-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3rem) scale(1.25);
+  }
+}
+
+@keyframes line-up {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes portrait-up {
+  from {
+    transform: translateY(60%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Blog articles, rendered from Markdown */
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2 {
+  margin-top: 2.25em;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.5em;
+}
+
+.prose a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose :not(pre) > code {
+  border-radius: 4px;
+  background: var(--raised);
+  padding: 0.15em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+.code-block {
+  --panel: #10282a;
+  --raised: #204447;
+  --line: #2f5559;
+  --fg: #eef6f1;
+  --muted: #a3bcb7;
+  color: var(--fg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.code-block-bar button {
+  min-height: 2.25rem;
+  border-radius: 4px;
+  padding: 0 0.75rem;
+  cursor: pointer;
+}
+
+.code-block-bar button:hover {
+  background: var(--raised);
+  color: var(--fg);
+}
+
+.code-block pre {
+  overflow-x: auto;
+  padding: 1.1rem 1.25rem;
+  line-height: 1.65;
 }
