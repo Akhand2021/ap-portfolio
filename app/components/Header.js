@@ -1,199 +1,99 @@
 'use client'
-import React from 'react';
-import { useState } from 'react';
-import {
-    GradientText
-} from './HelperComponents';
-import {
-    Linkedin,
-    Github,
-} from 'lucide-react';
-import {
-    Bars3Icon,
-    XMarkIcon,
-} from '@heroicons/react/24/outline'
-import {
-    Dialog,
-    DialogPanel,
-} from '@headlessui/react'
-import { metaData } from '../data';
-import Logo from '../assets/logos.png'
-import Image from "next/image";
-export default function Header() {
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Menu, X } from 'lucide-react';
+import logo from '../icon.svg';
+import { CommandMenu } from './CommandMenu';
+import { ButtonLink } from './ui';
 
-    const closeMobileMenu = () => setMobileMenuOpen(false);
+const links = [
+    { href: '/#work', label: 'Work' },
+    { href: '/#services', label: 'Services' },
+    { href: '/#about', label: 'About' },
+    { href: '/blog', label: 'Blog' },
+];
+
+export default function Header({ searchItems }) {
+    const [open, setOpen] = useState(false);
+    const [atTop, setAtTop] = useState(true);
+    const [away, setAway] = useState(false);
+    const close = () => setOpen(false);
+
+    // Clear over the page opening, hidden while reading down, back as soon as you scroll up.
+    useEffect(() => {
+        let last = window.scrollY;
+        const onScroll = () => {
+            const now = window.scrollY;
+            setAtTop(now < 80);
+            if (Math.abs(now - last) < 6) return;
+            setAway(now > last && now > 300);
+            last = now;
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    useEffect(() => {
+        if (!open) return;
+        const onKeyDown = (event) => event.key === 'Escape' && setOpen(false);
+        window.addEventListener('keydown', onKeyDown);
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            document.body.style.overflow = '';
+        };
+    }, [open]);
+
+    const zone = open ? 'dark-zone' : atTop ? 'marigold-zone bg-transparent!' : 'light-zone shadow-sm';
 
     return (
-        <header className="sticky top-0 z-10  py-6 md:py-8 px-4 sm:px-6 lg:px-8 shadow-lg bg-gradient-to-br from-gray-900 via-purple-900 to-black rounded-b-xl" >
-            <div className="max-w-7xl  mx-auto flex justify-between items-center">
-                <div className="flex items-center gap-4">
-                    <GradientText className="text-2xl sm:text-3xl font-bold">
-                        <div className="h-12 overflow-hidden flex items-center">
-                            <Image
-                                src={Logo}
-                                alt="logo"
-                                width={280}
-                                height={200}
-                                className="object-cover"
-                            />
-                        </div>
+        <header
+            className={`fixed inset-x-0 top-0 z-30 transition-[transform,background-color] duration-300 focus-within:translate-y-0 ${zone} ${away && !open ? '-translate-y-full' : ''}`}
+        >
+            <div className="relative z-10 mx-auto flex h-18 max-w-[82rem] items-center px-5 sm:px-8">
+                <Link href="/" onClick={close} className="mr-auto rounded-full ring-2 ring-ink transition-transform duration-300 hover:scale-110">
+                    <Image src={logo} alt="Akhand Pratap Singh, home" width={48} height={48} unoptimized priority />
+                </Link>
 
-                    </GradientText>
-                    <span className="text-gray-400 hidden font-bold sm:inline">| {metaData.description}</span>
-                </div>
-                <nav className="hidden md:block">
-                    <ul className="flex space-x-6">
-                        <li className='rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-1 hover:border shadow-md shadow-amber-50 hover:shadow-lg hover:bg-pink-600 '>
-                            <a
-                                href="#about"
-                                className="text-gray-300 hover:text-white font-bold transition-colors block px-2 py-1"
-                            >
-                                Home
-                            </a>
-                        </li>
-                        <li className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-1 hover:border shadow-md shadow-amber-50 hover:shadow-lg hover:bg-pink-600">
-                            <a
-                                href="#services"
-                                className="text-gray-300 hover:text-white font-bold transition-colors block px-2 py-1"
-                            >
-                                Services
-                            </a>
-                        </li>
-                        <li className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-1 hover:border shadow-md shadow-amber-50 hover:shadow-lg hover:bg-pink-600">
-                            <a
-                                href="#projects"
-                                className="text-gray-300 hover:text-white font-bold transition-colors block px-2 py-1"
-                            >
-                                Projects
-                            </a>
-                        </li>
-                        <li className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-1 hover:border shadow-md shadow-amber-50 hover:shadow-lg hover:bg-pink-600">
-                            <a href="#why-choose-me" className="text-gray-300 hover:text-white font-bold transition-colors block px-2 py-1">Why Me</a>
-                        </li>
-                        <li className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-1 hover:border shadow-md shadow-amber-50 hover:shadow-lg hover:bg-pink-600">
-                            <a href="#process" className="text-gray-300 hover:text-white font-bold transition-colors block px-2 py-1">Process</a>
-                        </li>
-                        <li className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md p-1 hover:border shadow-md shadow-amber-50 hover:shadow-lg hover:bg-pink-600">
-                            <a
-                                href="#contact"
-                                className="text-gray-300 hover:text-white font-bold transition-colors block px-2 py-1"
-                            >
-                                Contact
-                            </a>
-                        </li>
-                        {/* <Link href="/blog">
-                            Blog
-                        </Link> */}
-                    </ul>
+                <nav aria-label="Main" className="mr-6 hidden items-center gap-8 font-medium md:flex">
+                    {links.map(({ href, label }) => (
+                        <Link key={href} href={href} className="py-2 decoration-2 underline-offset-8 hover:underline">
+                            {label}
+                        </Link>
+                    ))}
                 </nav>
-                <div className="flex gap-4">
-                    <a
-                        href={metaData.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-gray-400 hover:text-blue-400 transition-colors rounded-md shadow hover:shadow-xl hover:bg-pink-600 p-1"
-                        aria-label="LinkedIn Profile"
-                    >
-                        <Linkedin className="w-6 h-6" />
-                    </a>
-                    <a
-                        href={metaData.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-gray-400 hover:text-gray-100 transition-colors rounded-md shadow hover:shadow-xl hover:bg-pink-600 p-1"
-                        aria-label="GitHub Profile"
-                    >
-                        <Github className="w-6 h-6" />
-                    </a>
-                </div>
-                <div className="flex lg:hidden">
-                    <button
-                        type="button"
-                        onClick={() => setMobileMenuOpen(true)}
-                        className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700 shadow hover:shadow-xl hover:bg-pink-600 transition-all duration-200"
-                    >
-                        <span className="sr-only">Open main menu</span>
-                        <Bars3Icon aria-hidden="true" className="size-6" />
-                    </button>
-                </div>
-            </div>
-            <Dialog open={mobileMenuOpen} onClose={setMobileMenuOpen} className="lg:hidden">
-                <div className="fixed inset-0 z-10" />
-                <DialogPanel className="fixed inset-y-0 right-0 z-10  overflow-y-auto bg-gradient-to-br from-gray-900 via-purple-900 to-black px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10 shadow-2xl">
-                    <div className="flex items-center ">
-                        <div className="h-12 overflow-hidden flex items-center">
-                            <Image
-                                src={Logo}
-                                alt="logo"
-                                width={280}
-                                height={200}
-                                className="object-cover"
-                            />
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="rounded-md text-gray-700 shadow hover:shadow-xl hover:bg-pink-600 transition-all duration-200"
-                        >
-                            <span className="sr-only text-white">Close menu</span>
-                            <XMarkIcon aria-hidden="true" className="size-6 text-white font-bold" />
-                        </button>
-                    </div>
-                    <div className="mt-6 flow-root">
-                        <div className="-my-6 divide-y divide-gray-500/10">
-                            <div className="space-y-2 py-6">
-                                <a
-                                    href="#about"
-                                    className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200"
-                                    onClick={closeMobileMenu}
-                                >
-                                    Home
-                                </a>
-                                <a
-                                    href="#services"
-                                    className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200"
-                                    onClick={closeMobileMenu}
-                                >
-                                    Services
-                                </a>
-                                <a
-                                    href="#projects"
-                                    className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200"
-                                    onClick={closeMobileMenu}
-                                >
-                                    Projects
-                                </a>
-                                <a
-                                    href="#why-choose-me"
-                                    className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200"
-                                    onClick={closeMobileMenu}
-                                >
-                                    Why Me
-                                </a>
-                                <a href="#process" className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200" onClick={closeMobileMenu}>Process</a>
-                                <a
-                                    href="#contact"
-                                    className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200"
-                                    onClick={closeMobileMenu}
-                                >
-                                    Contact
-                                </a>
-                            </div>
-                            {/* <div className="py-6">
-                                <Link
-                                    href="/blog"
-                                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-white hover:bg-pink-600 shadow hover:shadow-xl transition-all duration-200"
-                                    onClick={closeMobileMenu}
-                                >
-                                    Blog
-                                </Link>
-                            </div> */}
-                        </div>
-                    </div>
-                </DialogPanel>
-            </Dialog>
-        </header >
-    )
-}
 
+                <CommandMenu items={searchItems} />
+                <ButtonLink href="/#contact" className="ml-3 min-h-11 px-5 py-2 max-md:hidden">Contact me</ButtonLink>
+
+                <button
+                    type="button"
+                    onClick={() => setOpen(!open)}
+                    aria-expanded={open}
+                    aria-controls="mobile-menu"
+                    className="-mr-2 p-3 md:hidden"
+                >
+                    <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+                    {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                </button>
+            </div>
+
+            <nav
+                id="mobile-menu"
+                aria-label="Mobile"
+                className={`dark-zone absolute inset-x-0 top-0 flex h-dvh flex-col overflow-y-auto px-5 pt-24 pb-8 transition-[clip-path,visibility] duration-500 ease-out-strong md:hidden ${
+                    open ? 'visible [clip-path:circle(150vmax_at_calc(100%-2.25rem)_2.25rem)]' : 'invisible [clip-path:circle(0_at_calc(100%-2.25rem)_2.25rem)]'
+                }`}
+            >
+                {links.map(({ href, label }) => (
+                    <Link key={href} href={href} onClick={close} className="py-2 font-display text-5xl font-extrabold tracking-tight">
+                        {label}
+                    </Link>
+                ))}
+                <ButtonLink href="/#contact" onClick={close} className="mt-auto w-full">Contact me</ButtonLink>
+            </nav>
+        </header>
+    );
+}
