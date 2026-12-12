@@ -35,6 +35,10 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
   },
+  verification: {
+    // Proves to Google Search Console who owns the site. Removing it ends the access.
+    google: "pWrqqNyH3veL3Pj5r4nBSFhpYw6zDLzsQCr593FcRCg",
+  },
 };
 
 export const viewport = {
