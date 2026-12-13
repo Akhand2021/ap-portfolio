@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
-import { Contact, whatsappLink } from '../../components/Contact';
+import { Contact } from '../../components/Contact';
 import { JsonLd } from '../../components/JsonLd';
 import { PaymentProblems } from '../../components/PaymentProblems';
 import { ServiceGraphic } from '../../components/ServiceGraphic';
@@ -56,7 +56,7 @@ export default async function ServicePage({ params }) {
                 }
             >
                 <p className="mt-6 max-w-2xl text-lg font-medium sm:text-xl">{service.intro}</p>
-                <ButtonLink href={whatsappLink} className="mt-8" data-umami-event="WhatsApp" data-umami-event-place="Service page">Discuss your project</ButtonLink>
+                <ButtonLink href="#contact" className="mt-8">Discuss your project</ButtonLink>
             </PageHero>
 
             <section className="py-20 sm:py-28">

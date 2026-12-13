@@ -15,8 +15,8 @@ Then open http://localhost:3000. Use `npm run build` and `npm run lint` before d
 
 Both need a free account and a setting. `.env.example` lists the settings and where to find each value. Add them on Vercel, then redeploy.
 
-- Form messages are emailed through Resend (`app/lib/sendEnquiry.js`). If a message cannot be sent, the visitor is offered WhatsApp with the same text.
-- Umami counts visits and actions (`app/components/Analytics.js`): `WhatsApp`, `Email`, `Form sent` and `Form failed`. To count another link, give it a `data-umami-event` attribute. Never put a visitor's details in an event.
+- Form messages are emailed through Resend (`app/lib/sendEnquiry.js`). If a message cannot be sent, the visitor can send the same text by email.
+- Umami counts visits and actions (`app/components/Analytics.js`): `Call`, `Email`, `Form sent` and `Form failed`. To count another link, give it a `data-umami-event` attribute. Never put a visitor's details in an event.
 
 ## Who it is for
 

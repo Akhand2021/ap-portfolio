@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { CalendarCheck, GraduationCap, IndianRupee } from 'lucide-react';
 import portrait from '../assets/akhand-cutout.png';
 import { siteName } from '../site';
-import { whatsappLink } from './Contact';
 import { ButtonLink, Container } from './ui';
 
 const headline = ['I build the', 'software that', 'runs your', 'business'];
@@ -30,7 +29,7 @@ export const Hero = () => (
                     records take care of themselves.
                 </p>
                 <div className="hero-rise mt-7 flex flex-wrap gap-3" style={{ '--delay': '0.45s' }}>
-                    <ButtonLink href={whatsappLink} className="max-sm:w-full" data-umami-event="WhatsApp" data-umami-event-place="Home opening">Discuss your project</ButtonLink>
+                    <ButtonLink href="#contact" className="max-sm:w-full">Discuss your project</ButtonLink>
                     <ButtonLink href="/#work" variant="outline" className="max-sm:w-full">See my work</ButtonLink>
                 </div>
             </div>

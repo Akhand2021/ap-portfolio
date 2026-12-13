@@ -41,9 +41,9 @@ const submit = async (_, formData) => {
     return { ...result, values };
 };
 
-// `whatsapp` is the chat address. If a message cannot be emailed, the visitor can send the same
-// words there, so nothing they typed is lost.
-export const ContactForm = ({ whatsapp, topics }) => {
+// If a message cannot be delivered, the visitor can send the same words by email, so nothing
+// they typed is lost.
+export const ContactForm = ({ email, topics }) => {
     const [{ status, errors = {}, values = {} }, action, pending] = useActionState(submit, {});
     const form = useRef(null);
     const notice = useRef(null);
@@ -94,14 +94,12 @@ export const ContactForm = ({ whatsapp, topics }) => {
                 <div ref={notice} tabIndex={-1} role="alert" className="rounded-2xl bg-coral p-4 font-medium text-ink outline-none">
                     Your message could not be sent from here.{' '}
                     <a
-                        href={`${whatsapp}?text=${encodeURIComponent(sameMessage)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-umami-event="WhatsApp"
+                        href={`mailto:${email}?subject=${encodeURIComponent('New enquiry')}&body=${encodeURIComponent(sameMessage)}`}
+                        data-umami-event="Email"
                         data-umami-event-place="Form"
                         className="font-bold underline underline-offset-4"
                     >
-                        Send the same message on WhatsApp
+                        Send the same message by email
                     </a>
                 </div>
             )}

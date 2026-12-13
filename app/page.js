@@ -6,11 +6,12 @@ import { JsonLd } from './components/JsonLd';
 import { PaymentProblems } from './components/PaymentProblems';
 import { Process } from './components/Process';
 import { ProjectStack } from './components/ProjectStack';
+import { Questions } from './components/Questions';
 import { ServiceTiles } from './components/ServiceTiles';
 import { ShopStory } from './components/ShopStory';
 import { Container, SectionHeading } from './components/ui';
 import { services } from './content/services';
-import { metaData, processSteps, projects } from './data';
+import { metaData, processSteps, projects, questions } from './data';
 import { personId, siteDescription, siteName, siteUrl } from './site';
 
 export const metadata = {
@@ -80,6 +81,7 @@ export default function Home() {
 
             <About />
             <Process steps={processSteps} />
+            <Questions questions={questions} />
             <Contact />
         </>
     );

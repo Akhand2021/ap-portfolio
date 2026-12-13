@@ -18,7 +18,7 @@ export const ButtonLink = ({ href, children, variant = 'primary', className = ''
             </a>
         );
     }
-    if (href.startsWith('mailto:')) {
+    if (/^(mailto|tel):/.test(href)) {
         return <a href={href} className={classes} {...props}>{children}</a>;
     }
     return <Link href={href} className={classes} {...props}>{children}</Link>;

@@ -69,8 +69,7 @@ export const projects = [
         title: 'Mandaean App and Admin Panel',
         description: 'The system behind a mobile app, with an admin panel that makes updating the app’s content quick and simple.',
         technologies: ['Laravel', 'PHP'],
-        // Link removed while https://admin.mandaeanapp.com.au/ returns a 500 error. Add it back once fixed:
-        // link: 'https://admin.mandaeanapp.com.au/',
+        link: 'https://admin.mandaeanapp.com.au/',
         imageUrl: Mandaean,
     },
 ];
@@ -113,6 +112,34 @@ export const processSteps = [
     },
 ];
 
+// Answered on the home page, just before the contact form.
+export const questions = [
+    {
+        question: 'How much will it cost?',
+        answer: 'It depends on what you need, so I ask a few questions before giving a number. You get a written plan with the price and the dates, and you decide after reading it. If you have a budget in mind, tell me and I will say what fits.',
+    },
+    {
+        question: 'How long does it take?',
+        answer: 'A small fix and a full booking system are very different jobs. The plan gives you dates, and bigger work is split into parts so you can start using the first one early.',
+    },
+    {
+        question: 'I already have a website. Can you work on that?',
+        answer: 'Yes. I study what you have first, then fix it or add to it without breaking what already works. Older PHP websites are fine too.',
+    },
+    {
+        question: 'I am not technical. Is that a problem?',
+        answer: 'No. Tell me what goes wrong or what takes too long, in your own words. I will explain the plan the same way.',
+    },
+    {
+        question: 'I am not in Lucknow. Can we still work together?',
+        answer: 'Yes. I work online, and the projects above include businesses in Australia and the United States. We talk by email or on a call.',
+    },
+    {
+        question: 'What happens after it goes live?',
+        answer: 'I show you and your team how everything works. I can also stay on for fixes and the next round of changes.',
+    },
+];
+
 const EXPERIENCE_START_YEAR = 2022;
 
 export const yearsOfExperience = () => Math.max(1, new Date().getFullYear() - EXPERIENCE_START_YEAR);
@@ -123,10 +150,11 @@ export const enquiryTopics = ['Website', 'Online shop', 'Booking system', 'Payme
 export const metaData = {
     title: 'Akhand Pratap Singh',
     email: 'thetechguy.builds@gmail.com',
-    phone: '+91 9453915397',
-    whatsapp: '+919453915397',
+    phone: '+91 6306045243',
     location: 'Lucknow, India',
     description: 'Backend Developer',
     github: 'https://github.com/Akhand2021',
     linkedin: 'https://www.linkedin.com/in/apsinghdev/'
 }
+
+export const callLink = `tel:${metaData.phone.replace(/[^+\d]/g, '')}`;

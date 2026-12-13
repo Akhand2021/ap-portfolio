@@ -5,6 +5,7 @@ import { Analytics } from "./components/Analytics";
 import Header from "./components/Header";
 import { Footer } from "./components/Footer";
 import { Motion } from "./components/Motion";
+import { QuickContact } from "./components/QuickContact";
 import logo from "./icon.svg";
 import { services } from "./content/services";
 import { siteDescription, siteName, siteTitle, siteUrl } from "./site";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }) {
         <Header searchItems={searchItems} />
         <main id="main">{children}</main>
         <Footer />
+        <QuickContact />
         <Motion />
         <Analytics />
       </body>
